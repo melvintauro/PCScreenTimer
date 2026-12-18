@@ -196,7 +196,7 @@ if (imageURL != null) {                      //image found
 return button;
 }
 
-      
+      // add rows to the table called from different classes to add record 
       static  public void addRow(String a,String b , String c,String d,Boolean s)
       {
     	   Object[] data= { a, b,c,d,s};
@@ -308,10 +308,8 @@ return button;
 
       public void saveRecord()  // save record function 
       {
-    	//String csvFileNameTimeLog =  "/"+LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMMyyy"))+LocalTime.now().format(DateTimeFormatter.ofPattern("hhmm"))+".csv";
-  		String csvFileNameDayLog =  "/"+"DayLog"+".csv";
-  		//new CSVFileDataWrite().CSVWriteTimeLog(table,Paths.get(System.getProperty("user.dir")+"/report/"),csvFileNameTimeLog);
-  		new CSVFileDataWrite().CSVWriteDayLog(table,Paths.get(System.getProperty("user.dir")+"/report/"),csvFileNameDayLog);
+    	  		String csvFileNameDayLog =  "/"+"DayLog"+".csv";
+  		  		new CSVFileDataWrite().CSVWriteDayLog(table,Paths.get(System.getProperty("user.dir")+"/report/"),csvFileNameDayLog);
     	  
       }   
   
@@ -332,18 +330,7 @@ return button;
          JFrame  frame = new JFrame("TableDemo");
           frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); //DISPOSE_ON_CLOSE);DO_NOTHING_ON_CLOSE);
          
-          // ADD WINDOW LISTENER TO CLOSE window with options.
-         /* frame.addWindowListener(new java.awt.event.WindowAdapter() {
-        	    @Override
-        	    public void windowClosing(java.awt.event.WindowEvent e) {
-        	        // Confirm before exiting
-        	        if (JOptionPane.showConfirmDialog(null, 
-        	            "Are you sure you want to exit?", "Exit Program", 
-        	            JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-        	        	 frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        	        }
-        	    }
-        	});*/ //ACTIVATE IF REQUIRED IN FUTURE 
+   
      
              
           //Add content to the window.

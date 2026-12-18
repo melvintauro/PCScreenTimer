@@ -20,31 +20,32 @@ public class EventTableDB {
     String createSql = "CREATE TABLE MY_TABLE (ID INT PRIMARY KEY, NAME VARCHAR(50))";
     static DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("HH:mm");
  
-       static void setupTable() throws SQLException {
-    	try (Connection conn = DriverManager.getConnection(DB_URL);
-    			PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {   
-    		 checkStmt.setString(1, tableName.toUpperCase());
-    	  try (ResultSet rs = checkStmt.executeQuery()) {
-    	        if (rs.next() && rs.getInt(1) == 0) {
-				    	try (Statement stmt = conn.createStatement()) {
-				                   String createTableSQL = "CREATE TABLE events ("
-				            		//+ "id INT NOT NULL GENERATED ALWAYS AS IDENTITY,"
-				                    + "status VARCHAR(50), "
-				                    + "start   VARCHAR(50), "
-				                   + "ends    VARCHAR(50), "
-				                    + "gaps  VARCHAR(50),"
-				                   + " selected  BOOLEAN DEFAULT FALSE "
-				                   // + "PRIMARY KEY (id)"
-				                    + ")";
-				            
-				            stmt.execute(createTableSQL);
-				         
-				        }
-    	        }
-    	  }
-    	}	  
+        static void setupTable() throws SQLException {
+		            	try (Connection conn = DriverManager.getConnection(DB_URL);
+		    			PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {   
+		    		 checkStmt.setString(1, tableName.toUpperCase());
+					    	  try (ResultSet rs = checkStmt.executeQuery()) {
+					    	              if (rs.next() && rs.getInt(1) == 0) {
+											    	try (Statement stmt = conn.createStatement()) {
+											                   String createTableSQL = "CREATE TABLE events ("
+											            		//+ "id INT NOT NULL GENERATED ALWAYS AS IDENTITY,"
+											                    + "status VARCHAR(50), "
+											                    + "start   VARCHAR(50), "
+											                   + "ends    VARCHAR(50), "
+											                    + "gaps  VARCHAR(50),"
+											                   + " selected  BOOLEAN DEFAULT FALSE "
+											                   // + "PRIMARY KEY (id)"
+											                    + ")";
+											            
+											            stmt.execute(createTableSQL);
+											         
+											        }
+					    	            }
+					    	  }
+		          conn.close();
+		          	}	  
     	
-    }
+        }
 
  
 
@@ -104,7 +105,7 @@ public class EventTableDB {
                 // Execute all rows concurrently
                 pstmt.executeBatch();
                 conn.commit(); 
-               
+                conn.close();
 
             } catch (Exception e) {
                 e.printStackTrace();
@@ -118,10 +119,12 @@ public class EventTableDB {
         String sql = "SELECT * FROM events";
         try (Connection conn = DriverManager.getConnection(DB_URL);Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-           
+       
+        	while (rs.next()) {
+           System.out.println("from readevent funct:"+rs.next());
                 Object[] data =     {rs.getString("status"), rs.getString("start"), rs.getString("ends"), rs.getString("gaps"), rs.getBoolean("selected")};     
                 MyThread.tableModel.addRow(data);
+             
              }
             String query = "DELETE FROM events ";
             int num = stmt.executeUpdate(query);
@@ -136,8 +139,7 @@ public class EventTableDB {
 	private static void updateUserEmail() throws SQLException {
         String sql = "UPDATE events SET email = ? WHERE id = ?";
         try (Connection conn = DriverManager.getConnection(DB_URL);PreparedStatement pstmt = conn.prepareStatement(sql)) {
-           // pstmt.setString(1, newEmail);
-          //  pstmt.setInt(2, id);
+         
             pstmt.executeUpdate();
         }
     }

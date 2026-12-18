@@ -5,7 +5,9 @@ package pctimer.com;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
@@ -164,28 +166,34 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
         
         aboutItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-            	// Create a standard JLabel styled with HTML
-                JLabel hyperlink = new JLabel("<html><a href=''>Visit PCScreenTimer Project 21-NOV-2025 </a> </html>");
-                
-                // Style it to look like a link and change the cursor on hover
+            	
+            	 // Create the JLabel with HTML styling to look like a hyperlink
+                JLabel hyperlink = new JLabel("<html><a href=''>Visit Project PCScreenTimer (DOB 21-NOV-2025) </a></html>");
                 hyperlink.setForeground(Color.BLUE.darker());
                 hyperlink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                // Add click behavior
+
+                // Add MouseListener to handle clicks
                 hyperlink.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseClicked(MouseEvent e) {
                         try {
+                            String url = "https://github.com/melvintauro/PCScreenTimer";
                             if (Desktop.isDesktopSupported()) {
-                                Desktop.getDesktop().browse(new URI("https://github.com/melvintauro/PCScreenTimer"));
+                                try {
+									Desktop.getDesktop().browse(new URI(url));
+								} catch (URISyntaxException e1) {
+									// TODO Auto-generated catch block
+									e1.printStackTrace();
+								}
                             }
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
+                        } catch (IOException  ex) {
+                            ((Throwable) ex).printStackTrace();
                         }
                     }
                 });
-                
-            	JOptionPane.showMessageDialog(null,  hyperlink);
-
+            	
+                JOptionPane.showMessageDialog(null, hyperlink
+                        );
                
             }
         });

@@ -12,6 +12,7 @@ import javax.swing.JLabel;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.awt.GridBagLayout;
 import java.awt.Toolkit;
 import java.awt.TrayIcon;
@@ -45,7 +46,7 @@ class MyThread extends Thread
 	int timeFromWHO = 20;
     LocalTime additionalTime=LocalTime.now().plusMinutes(workTime);
     LocalTime lookAwayTime =LocalTime.now().plusMinutes(timeFromWHO);
-    	boolean exit=true;
+    	static boolean exit=true;
 	int value =0 ;
 	int lookAwayTimeValue=0;
 	JFrame dialog =new JFrame();
@@ -60,14 +61,11 @@ class MyThread extends Thread
     public int oldMouseCoordinates= 1;
 	private boolean blinkStatus;
 	 String oldDate=LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMMyyy"));
-	
+	 private static final AtomicBoolean keepRunning = new AtomicBoolean(exit);
 	String newDate= null;
 		
 	// Overriding the run method
-  	@SuppressWarnings("static-access")
-		
-
-    public void run(){
+  	public void run(){
       
   	
      	dialog.setLayout(new GridBagLayout());
@@ -78,21 +76,24 @@ class MyThread extends Thread
   		dialog.setTitle ("Action Status");
   		  		dialog.pack();
   		  		createTableModel(); 
-  		  	  // Register the shutdown hook
+  		  	
+  		  		// Register the shutdown hook
   		        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
   		            // Put the action you want to perform before the restart here
-  		        	try {
-  		      			EventTableDB.setupTable();
-  						EventTableDB.saveTableDataToSql();
-  						 TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
-  			             System.exit(0);
-  					} catch (SQLException e1) {
-  						// TODO Auto-generated catch block
-  						e1.printStackTrace();
-  					};
-  		        }));
+  		        	pcRestartCode();
+  		     	  keepRunning.set(false); 
+  		     	  try {
+					this.join();
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+					Thread.currentThread().interrupt();
+				}
+  		     	  
+  		        	 
+  		       }));
   		
-  	while(exit) {
+  	while( keepRunning.get()) {
 
   			try {
   				 newDayDeleteOldRow();
@@ -250,6 +251,7 @@ class MyThread extends Thread
          try {
         	 EventTableDB.setupTable();
         	 EventTableDB.readevents();
+        	 System.out.print("read events called MyThread");
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -333,6 +335,16 @@ class MyThread extends Thread
                      
 
              }
-
+           public void  pcRestartCode() {
+        	 
+        	   try {
+		      			EventTableDB.setupTable();  // check if Table exits if not create table 
+						EventTableDB.saveTableDataToSql();  // save the table before shutdown
+					} catch (SQLException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					};
+        	   
+           }
 
 }            
