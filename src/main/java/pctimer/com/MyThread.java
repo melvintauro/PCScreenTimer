@@ -43,6 +43,7 @@ class MyThread extends Thread
 	boolean PCNotSleepMode= true;
 	boolean  userStatus=true; //  if user is active and using the pc
 	boolean selectTableColumn=true;  // if table column is selected
+	static boolean exitNotCalled = true;
 	int timeFromWHO = 20;
     LocalTime additionalTime=LocalTime.now().plusMinutes(workTime);
     LocalTime lookAwayTime =LocalTime.now().plusMinutes(timeFromWHO);
@@ -79,9 +80,13 @@ class MyThread extends Thread
   		  	
   		  		// Register the shutdown hook
   		        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-  		            // Put the action you want to perform before the restart here
-  		        	pcRestartCode();
-  		     	  keepRunning.set(false); 
+  		            
+					// Put the action you want to perform before the restart here
+  		        	if (exitNotCalled){
+  		        	  pcRestartCode();
+  		        	  }
+  		     	   
+  		        	keepRunning.set(false); 
   		     	  try {
 					this.join();
 				} catch (InterruptedException e) {
@@ -190,7 +195,24 @@ class MyThread extends Thread
   	
   	}//run end
   	
+ //pc restart code here 	
   	
+  	 public void  pcRestartCode() {
+    	 
+  	   try {
+	      		System.out.println("excute function pcRestartcode");
+				EventTableDB.setupTable();	
+	      		EventTableDB.saveTableDataToSql();  // save the table before shutdown
+				EventTableDB.shutdownDerby();
+				
+				} catch (SQLException e1) {
+					// TODO Auto-generated catch block
+					System.out.println("excute function pcRestartcode try/catch");
+					e1.printStackTrace();
+				};
+  	   
+     }
+  	// blink code here
 		  	private void blink() throws InterruptedException {
 				// TODO Auto-generated method stub
 		  	    // blink for loop is here          
@@ -251,7 +273,7 @@ class MyThread extends Thread
          try {
         	 EventTableDB.setupTable();
         	 EventTableDB.readevents();
-        	 System.out.print("read events called MyThread");
+        	// EventTableDB.shutdownDerby();
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -335,16 +357,6 @@ class MyThread extends Thread
                      
 
              }
-           public void  pcRestartCode() {
-        	 
-        	   try {
-		      			EventTableDB.setupTable();  // check if Table exits if not create table 
-						EventTableDB.saveTableDataToSql();  // save the table before shutdown
-					} catch (SQLException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					};
-        	   
-           }
+          
 
 }            

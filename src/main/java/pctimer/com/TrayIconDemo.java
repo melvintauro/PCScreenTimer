@@ -300,18 +300,11 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
             		    JOptionPane.YES_NO_OPTION
             		);
               	if (response == JOptionPane.YES_OPTION) {
+          
             		
-        		
-              		try {
-              			EventTableDB.setupTable();
-        				EventTableDB.saveTableDataToSql();
-        				 TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
-        				 tray.remove(trayIcon);
-        				 System.exit(0);
-        			} catch (SQLException e1) {
-        				// TODO Auto-generated catch block
-        				e1.printStackTrace();
-        			};
+              		TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
+					 tray.remove(trayIcon);
+					 System.exit(0);;
               	}
              		
                       

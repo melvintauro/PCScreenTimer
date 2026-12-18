@@ -42,7 +42,7 @@ public class EventTableDB {
 											        }
 					    	            }
 					    	  }
-		          conn.close();
+		         
 		          	}	  
     	
         }
@@ -105,7 +105,7 @@ public class EventTableDB {
                 // Execute all rows concurrently
                 pstmt.executeBatch();
                 conn.commit(); 
-                conn.close();
+               
 
             } catch (Exception e) {
                 e.printStackTrace();
@@ -115,24 +115,24 @@ public class EventTableDB {
  
 
     // READ Operation
-  public static void readevents() throws SQLException {
-        String sql = "SELECT * FROM events";
-        try (Connection conn = DriverManager.getConnection(DB_URL);Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-       
-        	while (rs.next()) {
-           System.out.println("from readevent funct:"+rs.next());
-                Object[] data =     {rs.getString("status"), rs.getString("start"), rs.getString("ends"), rs.getString("gaps"), rs.getBoolean("selected")};     
-                MyThread.tableModel.addRow(data);
-             
-             }
-            String query = "DELETE FROM events ";
-            int num = stmt.executeUpdate(query);
-          
-                         
-        
-        }
-    }
+		  public static void readevents() throws SQLException {
+		        String sql = "SELECT * FROM events";
+				        try (Connection conn = DriverManager.getConnection(DB_URL);Statement stmt = conn.createStatement();
+				             ResultSet rs = stmt.executeQuery(sql)) {
+				       
+						        	while (rs.next()) {
+						
+						                Object[] data =     {rs.getString("status"), rs.getString("start"), rs.getString("ends"), rs.getString("gaps"), rs.getBoolean("selected")};     
+						                MyThread.tableModel.addRow(data);
+						             
+						             }
+				            String query = "DELETE FROM events ";
+				            int num = stmt.executeUpdate(query);
+				            
+				                         
+				        
+				        }
+		    }
 
     // UPDATE Operation
     @SuppressWarnings("unused")
@@ -156,7 +156,7 @@ public class EventTableDB {
 
     // SHUTDOWN Operation
     @SuppressWarnings("unused")
-	private static void shutdownDerby() {
+	public static void shutdownDerby() {
         try {
             // Shutting down the entire Derby engine triggers a specific XJ015 exception on success
             DriverManager.getConnection(SHUTDOWN_URL);
@@ -164,7 +164,8 @@ public class EventTableDB {
             if ("XJ015".equals(e.getSQLState())) {
                 System.out.println("\nDerby embedded database shut down cleanly.");
             } else {
-                e.printStackTrace();
+            	System.out.println("excute function shutdown derby");
+            	e.printStackTrace();
             }
         }
     }

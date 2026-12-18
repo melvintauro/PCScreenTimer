@@ -291,16 +291,8 @@ return button;
     		);
       	if (response == JOptionPane.YES_OPTION) {
     		
-		
-      		try {
-      			EventTableDB.setupTable();
-				EventTableDB.saveTableDataToSql();
 				 TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
-	             System.exit(0);
-			} catch (SQLException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			};
+	             System.exit(0);;
       	}
      		
      	}
