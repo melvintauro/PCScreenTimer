@@ -2,7 +2,9 @@
 package pctimer.com; 
 
 import java.net.URL;
+
 import java.sql.SQLException;
+
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
@@ -10,9 +12,12 @@ import javax.swing.JLabel;
 
 
 import java.time.LocalDate;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.concurrent.atomic.AtomicBoolean;
+
+
+
 import java.awt.GridBagLayout;
 import java.awt.Toolkit;
 import java.awt.TrayIcon;
@@ -56,13 +61,13 @@ class MyThread extends Thread
 	//TableDemo td =new TableDemo();
     DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("HH:mm");
     static CheckboxTableModel tableModel = null;
-    //user check using mouse
+     //user check using mouse
     PointerInfo pointerInfo =null;
     Point mouseCoordinates = null;
     public int oldMouseCoordinates= 1;
 	private boolean blinkStatus;
 	 String oldDate=LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMMyyy"));
-	 private static final AtomicBoolean keepRunning = new AtomicBoolean(exit);
+
 	String newDate= null;
 		
 	// Overriding the run method
@@ -79,26 +84,21 @@ class MyThread extends Thread
   		  		createTableModel(); 
   		  	
   		  		// Register the shutdown hook
-  		        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-  		            
+  	
+				Runtime.getRuntime().addShutdownHook(  new Thread(() -> {
+				         
+				 	  TableDemo.saveRecord();
+					 Log.M("Runtime.getRuntime().addShutdownHook");
+				 	
+				
 					// Put the action you want to perform before the restart here
-  		        	if (exitNotCalled){
-  		        	  pcRestartCode();
-  		        	  }
-  		     	   
-  		        	keepRunning.set(false); 
-  		     	  try {
-					this.join();
-				} catch (InterruptedException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-					Thread.currentThread().interrupt();
-				}
-  		     	  
-  		        	 
-  		       }));
+  		       }     )  
+						
+					
+						);
+   
   		
-  	while( keepRunning.get()) {
+  	while( exit) {
 
   			try {
   				 newDayDeleteOldRow();
@@ -183,7 +183,8 @@ class MyThread extends Thread
 	              	TrayIconDemo.trayIcon.displayMessage("Look away",
                      "Look away from the screen", TrayIcon.MessageType.INFO);}
 	               lookAwayTimeBool=false;
-	               new TableDemo().saveRecord();
+	               TableDemo.saveRecord();
+	               Log.M("while loop save Record ");   
 	               } 
   		 
   
@@ -197,21 +198,7 @@ class MyThread extends Thread
   	
  //pc restart code here 	
   	
-  	 public void  pcRestartCode() {
-    	 
-  	   try {
-	      		System.out.println("excute function pcRestartcode");
-				EventTableDB.setupTable();	
-	      		EventTableDB.saveTableDataToSql();  // save the table before shutdown
-				EventTableDB.shutdownDerby();
-				
-				} catch (SQLException e1) {
-					// TODO Auto-generated catch block
-					System.out.println("excute function pcRestartcode try/catch");
-					e1.printStackTrace();
-				};
-  	   
-     }
+  	
   	// blink code here
 		  	private void blink() throws InterruptedException {
 				// TODO Auto-generated method stub
@@ -273,7 +260,7 @@ class MyThread extends Thread
          try {
         	 EventTableDB.setupTable();
         	 EventTableDB.readevents();
-        	// EventTableDB.shutdownDerby();
+        	
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

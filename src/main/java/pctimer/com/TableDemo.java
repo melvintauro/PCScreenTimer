@@ -258,7 +258,7 @@ return button;
     	
     	else if(save.equals(buttonCmd))
     	{
-    		saveRecord();
+    		TableDemo.saveRecord();
       
     	}
     	
@@ -290,18 +290,26 @@ return button;
     		    JOptionPane.YES_NO_OPTION
     		);
       	if (response == JOptionPane.YES_OPTION) {
-    		
+      		    		   
 				 TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
-	             System.exit(0);;
+	             System.exit(0);
       	}
      		
      	}
      }//action performed closed
 
-      public void saveRecord()  // save record function 
+      public static void saveRecord()  // save record function 
       {
     	  		String csvFileNameDayLog =  "/"+"DayLog"+".csv";
   		  		new CSVFileDataWrite().CSVWriteDayLog(table,Paths.get(System.getProperty("user.dir")+"/report/"),csvFileNameDayLog);
+  		  		try {
+					EventTableDB.deleteEvents();
+					EventTableDB.saveTableDataToSql();
+				} catch (SQLException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+  		  		
     	  
       }   
   

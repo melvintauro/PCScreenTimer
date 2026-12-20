@@ -14,7 +14,7 @@ public class EventTableDB {
 
     // Embedded URL: Creates 'eventHistoryDB' folder in the project directory if it doesn't exist
     private static final String DB_URL = "jdbc:derby:eventHistoryDB;create=true";
-    private static final String SHUTDOWN_URL = "jdbc:derby:;shutdown=true";
+    private static final String SHUTDOWN_URL = "jdbc:derby:eventHistoryDB;shutdown=true";
     static String tableName = "events" ;
     static String checkSql = "SELECT COUNT(*) FROM SYS.SYSTABLES WHERE TABLENAME = ?";
     String createSql = "CREATE TABLE MY_TABLE (ID INT PRIMARY KEY, NAME VARCHAR(50))";
@@ -128,7 +128,7 @@ public class EventTableDB {
 						             }
 				            String query = "DELETE FROM events ";
 				            int num = stmt.executeUpdate(query);
-				            
+				            Log.M("number of records deleted From read event Func"+num);				            
 				                         
 				        
 				        }
@@ -155,13 +155,16 @@ public class EventTableDB {
     }
 
     // SHUTDOWN Operation
-    @SuppressWarnings("unused")
+  
 	public static void shutdownDerby() {
         try {
             // Shutting down the entire Derby engine triggers a specific XJ015 exception on success
-            DriverManager.getConnection(SHUTDOWN_URL);
+        	// 3. Issue the orderly shutdown command to JavaDB (Derby)
+            
+            
+        	DriverManager.getConnection(SHUTDOWN_URL);
         } catch (SQLException e) {
-            if ("XJ015".equals(e.getSQLState())) {
+            if ("08006".equals(e.getSQLState()) || "XJ015".equals(e.getSQLState())) {
                 System.out.println("\nDerby embedded database shut down cleanly.");
             } else {
             	System.out.println("excute function shutdown derby");

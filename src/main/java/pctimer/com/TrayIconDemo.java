@@ -3,13 +3,14 @@
  */
 package pctimer.com;
 
+
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.sql.SQLException;
+
 import java.time.format.DateTimeFormatter;
 
 import javax.swing.*;
@@ -86,6 +87,9 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
             }
         });
     }
+    
+    
+   
     
  private static void createAndShowGUI() {
 	allFont = new Font("Verdana", Font.PLAIN, FileUtil.fileDBData[2]);
@@ -164,6 +168,8 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
             }
         });
         
+     
+          
         aboutItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
             	
@@ -290,7 +296,7 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
         warningItem.addActionListener(listener);
         infoItem.addActionListener(listener);
         noneItem.addActionListener(listener);
-        
+                
         exitItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
             	int response = JOptionPane.showConfirmDialog(
@@ -300,11 +306,10 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
             		    JOptionPane.YES_NO_OPTION
             		);
               	if (response == JOptionPane.YES_OPTION) {
-          
-            		
+                        
               		TrayIconDemo.tray.remove(TrayIconDemo.trayIcon);
 					 tray.remove(trayIcon);
-					 System.exit(0);;
+					 System.exit(0);
               	}
              		
                       
@@ -345,7 +350,7 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
     
     return messageInfoStatus;
     }
-
+          
   
     
 
