@@ -165,9 +165,9 @@ public class EventTableDB {
         	DriverManager.getConnection(SHUTDOWN_URL);
         } catch (SQLException e) {
             if ("08006".equals(e.getSQLState()) || "XJ015".equals(e.getSQLState())) {
-                System.out.println("\nDerby embedded database shut down cleanly.");
+                Log.M("Derby embedded database shut down cleanly.");
             } else {
-            	System.out.println("excute function shutdown derby");
+            	Log.M("excute function shutdown derby");
             	e.printStackTrace();
             }
         }

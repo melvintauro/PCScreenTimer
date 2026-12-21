@@ -30,8 +30,7 @@ class MyThread extends Thread
 {    
 	FileUtil fu=new FileUtil(); // create the file util object.
 	URL imageURL = TrayIconDemo.class.getResource("images/bulb.gif");
-	public static LocalTime currentLocalTime = LocalTime.now();
-    int workTime =FileUtil.fileDBData[0];
+	int workTime =FileUtil.fileDBData[0];
 	int breakTime=FileUtil.fileDBData[1];  
 	int blinkTime = 10;
 	int lookAwayBlinkTime=1;
@@ -40,19 +39,19 @@ class MyThread extends Thread
 	int sleepCounterIterate =10;
 	int sleepCounterTime=120;
 	String dialogLabelMessage= "Break Time ";
-	boolean workTimeStatus = true;
-	boolean breakTimeStatus = false;
+	boolean   workTimeStatus = true;
+	 boolean breakTimeStatus = false;
 	boolean captureRecord=true;
 	boolean historyVisible = false;
 	boolean lookAwayTimeBool =true;
 	boolean PCNotSleepMode= true;
 	boolean  userStatus=true; //  if user is active and using the pc
 	boolean selectTableColumn=true;  // if table column is selected
-	static boolean exitNotCalled = true;
 	int timeFromWHO = 20;
-    LocalTime additionalTime=LocalTime.now().plusMinutes(workTime);
+	public static LocalTime currentLocalTime = LocalTime.now();
+	LocalTime additionalTime=LocalTime.now().plusMinutes(workTime);
     LocalTime lookAwayTime =LocalTime.now().plusMinutes(timeFromWHO);
-    	static boolean exit=true;
+    boolean exit=true;
 	int value =0 ;
 	int lookAwayTimeValue=0;
 	JFrame dialog =new JFrame();
@@ -88,6 +87,7 @@ class MyThread extends Thread
 				Runtime.getRuntime().addShutdownHook(  new Thread(() -> {
 				         
 				 	  TableDemo.saveRecord();
+				 	  EventTableDB.shutdownDerby();
 					 Log.M("Runtime.getRuntime().addShutdownHook");
 				 	
 				
@@ -115,7 +115,7 @@ class MyThread extends Thread
 
   			
   			//code for checking if work & break time is below
-  			       if(captureRecord==true && userStatus)
+  			       if(captureRecord && userStatus)
   	        {    
   	        	   addARecord("Work Time:-", selectTableColumn );//add a record using function 
   	        	  TrayIconDemo.trayIcon.setToolTip(TrayIconDemo.getMessageInfoStatus());
@@ -148,10 +148,10 @@ class MyThread extends Thread
        
                // convert status of work/breaktime set next additionaltime                 
         		 workTimeStatus= !workTimeStatus;
-                 breakTimeStatus=!breakTimeStatus; 
+                 breakTimeStatus = ! breakTimeStatus; 
              
 				         //create Next time line.    
-				               if (workTimeStatus==true) {   // if start here
+				               if (workTimeStatus) {   // if start here
 				               	  additionalTime = LocalTime.now().plusMinutes(workTime);
 				               	  currentLocalTime=LocalTime.now();
 				              	  dialogLabelMessage="Break Time - Walk";
@@ -162,7 +162,7 @@ class MyThread extends Thread
 				           	      blinkTime=10;
 				           	      blinkStatus=true;
 				               }
-               if(breakTimeStatus==true) {
+               if(breakTimeStatus ) {
                additionalTime = LocalTime.now().plusMinutes(breakTime);
                currentLocalTime=LocalTime.now();
                dialogLabelMessage="Start- work Time"; //"work Time";
@@ -196,7 +196,7 @@ class MyThread extends Thread
   	
   	}//run end
   	
- //pc restart code here 	
+
   	
   	
   	// blink code here
@@ -220,7 +220,7 @@ class MyThread extends Thread
 			 if (after - before > sleepTime+1000) { // If gap is > 30+1=31 seconds
 			     sleepCounter++;
 			   if (sleepCounter>3) {
-				      setRestartThreadParameters();
+				      setRestartThreadParameters(false);
 					  beepPCSpeaker(2);
 				   }   
 	        }// pc in sleep mode code ends here 
@@ -270,8 +270,16 @@ class MyThread extends Thread
   	 }
 
   	//restart the parameters in thread.
-   public void setRestartThreadParameters()
-     {   
+   public void setRestartThreadParameters(Boolean executeLogic)
+     {  
+	// row above correction here 
+	     if (currentLocalTime.plusMinutes(workTime).compareTo(LocalTime.now())>=0 &&TableDemo.table.getModel().getRowCount()>0 && executeLogic ) {
+	    	 Log.M("entered restart");
+	        LocalTime newCurrentLocalTime= LocalTime.now();
+	       TableDemo.table.getModel().setValueAt(newCurrentLocalTime.format(myFormatObj),TableDemo.table.getModel().getRowCount()-1,2);
+	       TableDemo.table.getModel().setValueAt(Long.toString(Math.max(newCurrentLocalTime.toSecondOfDay()-currentLocalTime.toSecondOfDay(),0)/60),TableDemo.table.getModel().getRowCount()-1,3);
+	     }
+	   // NEW LINE value here 
      	breakTimeStatus=false;
      	workTimeStatus=true;
      	additionalTime=LocalTime.now().plusMinutes(workTime);
@@ -279,6 +287,7 @@ class MyThread extends Thread
      	dialogLabelMessage="Break Time - Walk";
      	lookAwayTimeBool=true;
      	lookAwayTime = currentLocalTime.plusMinutes(timeFromWHO);
+     	captureRecord=false;
      
      	addARecord("Reset Time:-",true);
  	
@@ -294,7 +303,7 @@ class MyThread extends Thread
 		    	    	   	 	  sleepCounter++;  //Count if mouse not moved.
 		    	    	   }else {
 		    	    		          sleepCounter=0; 
-		    	    	              if(!userStatus) {setRestartThreadParameters();}
+		    	    	              if(!userStatus) {setRestartThreadParameters(false);}
 		    	    	              userStatus=true;  // set user status as available and working.
 		    	    	             if(breakTimeStatus&& TableDemo.table.getModel().getValueAt(TableDemo.table.getModel().getRowCount()-1,4).toString().equals("false")) {
 		    	    	            	 TableDemo.table.getModel().setValueAt(true,TableDemo.table.getModel().getRowCount()-1,4);

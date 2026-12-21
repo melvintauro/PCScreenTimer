@@ -206,7 +206,7 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
         resetItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
             	//restart the parameters in thread.
-              	timerThread.setRestartThreadParameters()   ; 
+              	timerThread.setRestartThreadParameters(true)   ; 
              	trayIcon.setToolTip(getMessageInfoStatus()); //reset the tool tip message
              //	trayIcon.displayMessage(getMessageInfoStatus(),""                        , TrayIcon.MessageType.NONE);
                
@@ -286,7 +286,7 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
                     
                 } else if ("Restart".equals(item.getLabel())) {
                     
-                	timerThread.setRestartThreadParameters()   ; 
+                	timerThread.setRestartThreadParameters(true)   ; 
               
                 }
             }
@@ -340,7 +340,7 @@ static String[] lfOptions = { "com.sun.java.swing.plaf.gtk.GTKLookAndFeel","com.
     protected static String getMessageInfoStatus()
     {
     	   String messageInfoStatus = new String(
-    			      "\n   WorkTime:- " + Boolean.toString(new MyThread().workTimeStatus)+
+    			      "\n   WorkTime:- " + Boolean.toString(timerThread.workTimeStatus)+
     			      "\n  StartTime:- " +  MyThread.currentLocalTime.format(myFormatObj)+
                    "\n NextAlarm:- " + new MyThread().additionalTime.format(myFormatObj) +
                    "\n "+ TrayIconDemo.textTotalWorkHours

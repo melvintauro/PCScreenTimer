@@ -239,7 +239,9 @@ return button;
     	else if(reset.equals(buttonCmd))
     	{
     		
-    		TrayIconDemo.timerThread.setRestartThreadParameters();
+    		TrayIconDemo.timerThread.setRestartThreadParameters(true);
+    		
+    		
     	} else if(setting.equals(buttonCmd))
     	{
     		 SwingUtilities.invokeLater(new Runnable() {
